@@ -1,0 +1,324 @@
+
+<%- include('./partials/header') %>
+
+<%
+    const totalMRP = user.cart.reduce((sum, item) => {
+        return sum + Number(item.product.price) * item.quantity;
+    }, 0);
+
+    const totalDiscount = user.cart.reduce((sum, item) => {
+        return sum + Number(item.product.discount || 0) * item.quantity;
+    }, 0);
+%>
+
+
+<div class="min-h-screen bg-gray-50 px-5 md:px-12 py-12">
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- PAGE HEADING -->
+        <div class="mb-10">
+            <h1 class="text-3xl font-semibold text-gray-900">
+                Shopping Cart
+            </h1>
+
+            <p class="text-sm text-gray-500 mt-2">
+                Review your items before checkout
+            </p>
+        </div>
+
+
+        <% if (user.cart.length === 0) { %>
+
+            <!-- EMPTY CART -->
+            <div class="bg-white rounded-xl p-12 text-center">
+
+                <i class="ri-shopping-bag-3-line text-6xl text-gray-300"></i>
+
+                <h2 class="text-xl font-semibold mt-5">
+                    Your cart is empty
+                </h2>
+
+                <p class="text-gray-500 mt-2">
+                    Looks like you haven't added anything yet.
+                </p>
+
+                <a href="/shop"
+                   class="inline-block mt-6 bg-black text-white px-7 py-3 rounded-md hover:bg-gray-800 transition">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+
+        <% } else { %>
+
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+
+                <!-- LEFT: CART PRODUCTS -->
+                <div class="lg:col-span-2">
+
+                    <div class="flex justify-between items-center mb-5">
+
+                        <h2 class="text-lg font-semibold">
+                            Your Items
+                        </h2>
+
+                        <span class="text-sm text-gray-500">
+                            <%= user.cart.length %> Items
+                        </span>
+
+                    </div>
+
+
+                    <!-- PRODUCT LOOP -->
+                    <div class="flex flex-col gap-5">
+
+                        <% user.cart.forEach(function(item) { %>
+
+                            <div class="bg-white rounded-xl border border-gray-100 p-4 flex flex-col sm:flex-row gap-5">
+
+
+                                <!-- PRODUCT IMAGE -->
+                                <div
+                                    class="w-full sm:w-36 h-40 shrink-0 rounded-lg flex items-center justify-center overflow-hidden"
+                                    style="background-color: <%= item.product.bgcolor %>">
+
+                                    <img
+                                        class="w-full h-full object-contain p-3"
+                                        src="data:image/jpeg;base64,<%= item.product.image.toString('base64') %>"
+                                        alt="<%= item.product.name %>"
+                                    >
+
+                                </div>
+
+
+                                <!-- PRODUCT DETAILS -->
+                                <div class="flex-1 flex flex-col justify-between">
+
+                                    <div>
+
+                                        <h3 class="text-lg font-semibold text-gray-900">
+                                            <%= item.product.name %>
+                                        </h3>
+
+                                        <p class="text-sm text-gray-500 mt-2">
+                                            Premium Collection
+                                        </p>
+
+                                        <h4 class="text-lg font-semibold mt-3">
+                                            ₹ <%= item.product.price %>
+                                        </h4>
+
+                                    </div>
+
+
+                                    <!-- QUANTITY AND REMOVE -->
+                                    <div class="flex flex-wrap justify-between items-center gap-4 mt-5">
+
+
+                                        <!-- QUANTITY BUTTONS -->
+                                        <div class="flex items-center gap-3">
+
+                                            <!-- DECREASE -->
+                                            <form action="/decrease/<%= item.product._id %>" method="POST">
+
+                                                <button
+                                                    type="submit"
+                                                    class="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100 transition">
+
+                                                    <i class="ri-subtract-line"></i>
+
+                                                </button>
+
+                                            </form>
+
+
+                                            <!-- QUANTITY -->
+                                            <span class="text-lg font-semibold min-w-5 text-center">
+                                                <%= item.quantity %>
+                                            </span>
+
+
+                                            <!-- INCREASE -->
+                                            <form action="/increase/<%= item.product._id %>" method="POST">
+
+                                                <button
+                                                    type="submit"
+                                                    class="w-9 h-9 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100 transition">
+
+                                                    <i class="ri-add-line"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+
+                                        <!-- REMOVE -->
+                                        <form action="/removefromcart/<%= item.product._id %>" method="POST">
+
+                                            <button
+                                                type="submit"
+                                                class="flex items-center gap-2 text-sm text-red-500 hover:text-red-700 transition">
+
+                                                <i class="ri-delete-bin-line text-lg"></i>
+                                                Remove
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+
+                                    <!-- SUBTOTAL -->
+                                    <div class="mt-4 text-sm text-gray-500">
+
+                                        Subtotal:
+
+                                        <span class="font-semibold text-gray-900">
+                                            ₹ <%= (Number(item.product.price) - Number(item.product.discount || 0)) * item.quantity %>
+                                        </span>
+
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+
+                        <% }) %>
+
+                    </div>
+
+
+                    <!-- CONTINUE SHOPPING -->
+                    <a href="/shop"
+                       class="inline-flex items-center gap-2 mt-7 text-sm font-medium text-gray-600 hover:text-black transition">
+
+                        <i class="ri-arrow-left-line"></i>
+                        Continue Shopping
+
+                    </a>
+
+                </div>
+
+
+
+                <!-- RIGHT: PRICE SUMMARY -->
+                <div class="lg:col-span-1">
+
+                    <div class="bg-white border border-gray-100 rounded-xl p-6 sticky top-5">
+
+                        <h2 class="text-xl font-semibold mb-7">
+                            Price Details
+                        </h2>
+
+
+                        <!-- TOTAL MRP -->
+                        <div class="flex justify-between text-sm mb-5">
+
+                            <span class="text-gray-500">
+                                Total MRP
+                            </span>
+
+                            <span class="font-medium">
+                                ₹ <%= totalMRP %>
+                            </span>
+
+                        </div>
+
+
+                        <!-- DISCOUNT -->
+                        <div class="flex justify-between text-sm mb-5">
+
+                            <span class="text-gray-500">
+                                Discount on MRP
+                            </span>
+
+                            <span class="text-green-600 font-medium">
+                                - ₹ <%= totalDiscount %>
+                            </span>
+
+                        </div>
+
+
+                        <!-- PLATFORM FEE -->
+                        <div class="flex justify-between text-sm mb-5">
+
+                            <span class="text-gray-500">
+                                Platform Fee
+                            </span>
+
+                            <span class="font-medium">
+                                ₹ 20
+                            </span>
+
+                        </div>
+
+
+                        <!-- SHIPPING -->
+                        <div class="flex justify-between text-sm mb-6">
+
+                            <span class="text-gray-500">
+                                Shipping Fee
+                            </span>
+
+                            <span class="text-green-600 font-medium">
+                                FREE
+                            </span>
+
+                        </div>
+
+
+                        <!-- FINAL AMOUNT -->
+                        <div class="border-t border-dashed border-gray-300 pt-5">
+
+                            <div class="flex justify-between items-center">
+
+                                <h3 class="font-semibold text-lg">
+                                    Total Amount
+                                </h3>
+
+                                <h3 class="font-bold text-xl text-green-600">
+                                    ₹ <%= bill %>
+                                </h3>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CHECKOUT -->
+                        <a
+    href="/checkout"
+    class="block w-full text-center mt-7 bg-black text-white py-3 rounded-md font-medium hover:bg-gray-800 transition">
+
+    Place Order
+
+</a>
+
+
+                        <p class="text-xs text-gray-400 mt-5 text-center">
+                            Shipping is free on your order.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+</div>
+
+
+<%- include('./partials/footer') %>

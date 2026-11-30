@@ -1,0 +1,427 @@
+
+<%- include('./partials/header') %>
+
+<%
+    let currentSort = typeof sortby !== "undefined" ? sortby : "popular";
+    let productList = typeof products !== "undefined" ? products : [];
+    let successMessages = typeof success !== "undefined" ? success : [];
+    let wishlist = typeof wishlistIds !== "undefined" ? wishlistIds : [];
+    let currentSearch = typeof search !== "undefined" ? search : "";
+    let currentCategory = typeof category !== "undefined" ? category : "";
+    let currentMin = typeof minPrice !== "undefined" ? minPrice : "";
+    let currentMax = typeof maxPrice !== "undefined" ? maxPrice : "";
+%>
+
+<!-- SUCCESS MESSAGE -->
+<% if (successMessages.length > 0) { %>
+    <div class="fixed top-5 left-1/2 -translate-x-1/2 z-50 p-3 rounded-lg bg-green-500 shadow-lg">
+        <span class="text-white text-sm">
+            <%= successMessages[0] %>
+        </span>
+    </div>
+<% } %>
+
+
+<!-- MAIN SHOP SECTION -->
+<div class="w-full min-h-screen bg-gray-50 px-5 md:px-10 py-10">
+
+    <div class="max-w-[1400px] mx-auto flex flex-col md:flex-row gap-10">
+
+
+        <!-- SIDEBAR -->
+        <aside class="w-full md:w-64 shrink-0 bg-[#F1F7F4] p-6 rounded-xl h-fit">
+
+            <!-- SORT -->
+            <div class="mb-10">
+
+                <h3 class="text-lg font-bold uppercase tracking-wide mb-4 text-gray-900">
+                    Sort By
+                </h3>
+
+                <form action="/shop" method="GET">
+
+                    <input type="hidden" name="search" value="<%= currentSearch %>">
+                    <input type="hidden" name="category" value="<%= currentCategory %>">
+                    <input type="hidden" name="minPrice" value="<%= currentMin %>">
+                    <input type="hidden" name="maxPrice" value="<%= currentMax %>">
+                    <input type="hidden" name="discount" value="<%= discount || '' %>">
+                    <input type="hidden" name="availability" value="<%= availability || '' %>">
+
+                    <select
+                        name="sortby"
+                        onchange="this.form.submit()"
+                        class="w-full border border-gray-300 bg-white px-4 py-3 rounded-lg text-base outline-none focus:border-[#527D80] focus:ring-1 focus:ring-[#527D80]">
+
+                        <option value="popular" <%= currentSort === "popular" ? "selected" : "" %>>
+                            Popular
+                        </option>
+
+                        <option value="newest" <%= currentSort === "newest" ? "selected" : "" %>>
+                            Newest
+                        </option>
+
+                    </select>
+
+                </form>
+
+            </div>
+
+
+            <!-- COLLECTIONS -->
+            <div class="mb-10">
+
+                <h3 class="text-lg font-bold uppercase tracking-wide mb-5 text-gray-900">
+                    Collections
+                </h3>
+
+                <div class="flex flex-col gap-5 text-base text-gray-700">
+
+                    <a href="/shop?collection=new"
+                       class="hover:text-[#527D80] hover:font-semibold transition">
+                        New Collection
+                    </a>
+
+                    <a href="/shop"
+                       class="hover:text-[#527D80] hover:font-semibold transition">
+                        All Products
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORY FILTER -->
+            <div class="mb-10">
+
+                <h3 class="text-lg font-bold uppercase tracking-wide mb-6 text-gray-900">
+                    Categories
+                </h3>
+
+                <form action="/shop" method="GET" class="flex flex-col gap-5 text-base text-gray-700">
+
+                    <input type="hidden" name="search" value="<%= currentSearch %>">
+                    <input type="hidden" name="minPrice" value="<%= currentMin %>">
+                    <input type="hidden" name="maxPrice" value="<%= currentMax %>">
+                    <input type="hidden" name="sortby" value="<%= currentSort %>">
+
+                    <% ["Sneakers", "Sports Shoes", "Casual Shoes", "Formal Shoes"].forEach(cat => { %>
+
+                        <label class="flex items-center gap-3 cursor-pointer hover:text-[#527D80] transition">
+
+                            <input
+                                type="radio"
+                                name="category"
+                                value="<%= cat %>"
+                                <%= currentCategory === cat ? "checked" : "" %>
+                                onchange="this.form.submit()"
+                            >
+
+                            <%= cat %>
+
+                        </label>
+
+                    <% }) %>
+
+                    <a href="/shop" class="text-sm text-[#527D80] underline hover:text-[#355C50]">
+                        Clear Category
+                    </a>
+
+                </form>
+
+            </div>
+
+
+            <!-- PRICE FILTER -->
+            <div class="mb-10">
+
+                <h3 class="text-lg font-bold uppercase tracking-wide mb-5 text-gray-900">
+                    Price Range
+                </h3>
+
+                <form action="/shop" method="GET" class="flex flex-col gap-3">
+
+                    <input type="hidden" name="search" value="<%= currentSearch %>">
+                    <input type="hidden" name="category" value="<%= currentCategory %>">
+                    <input type="hidden" name="sortby" value="<%= currentSort %>">
+
+                    <input
+                        type="number"
+                        name="minPrice"
+                        value="<%= currentMin %>"
+                        placeholder="Minimum Price"
+                        min="0"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-3 text-base outline-none focus:border-[#527D80]"
+                    >
+
+                    <input
+                        type="number"
+                        name="maxPrice"
+                        value="<%= currentMax %>"
+                        placeholder="Maximum Price"
+                        min="0"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-3 text-base outline-none focus:border-[#527D80]"
+                    >
+
+                    <button
+                        type="submit"
+                        class="bg-[#527D80] text-white py-3 rounded-lg text-base hover:bg-[#355C50] transition">
+
+                        Apply Price
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- OTHER FILTERS -->
+            <div>
+
+                <h3 class="text-lg font-bold uppercase tracking-wide mb-5 text-gray-900">
+                    Filter By
+                </h3>
+
+                <div class="flex flex-col gap-5 text-base text-gray-700">
+
+                    <a href="/shop?availability=in-stock"
+                       class="hover:text-[#527D80] transition">
+                        Availability
+                    </a>
+
+                    <a href="/shop?discount=true"
+                       class="hover:text-[#527D80] transition">
+                        Discount
+                    </a>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- PRODUCT SECTION -->
+        <main class="flex-1 min-w-0">
+
+
+            <!-- HEADING -->
+            <div class="flex justify-between items-center mb-6">
+
+                <div>
+
+                    <h1 class="text-2xl font-semibold text-gray-900">
+
+                        <% if (collection === "new") { %>
+                            New Collection
+                        <% } else if (availability === "in-stock") { %>
+                            Available Products
+                        <% } else { %>
+                            All Products
+                        <% } %>
+
+                    </h1>
+
+                    <p class="text-sm text-gray-500 mt-1">
+                        Explore our latest collection
+                    </p>
+
+                </div>
+
+                <p class="text-sm text-gray-500">
+                    <%= productList.length %> Products
+                </p>
+
+            </div>
+
+
+            <!-- SEARCH BAR -->
+            <form action="/shop" method="GET" class="mb-8">
+
+                <input type="hidden" name="category" value="<%= currentCategory %>">
+                <input type="hidden" name="minPrice" value="<%= currentMin %>">
+                <input type="hidden" name="maxPrice" value="<%= currentMax %>">
+                <input type="hidden" name="sortby" value="<%= currentSort %>">
+
+                <div class="flex gap-3">
+
+                    <input
+                        type="text"
+                        name="search"
+                        value="<%= currentSearch %>"
+                        placeholder="Search for shoes..."
+                        class="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-sm outline-none focus:border-[#527D80]"
+                    >
+
+                    <button
+                        type="submit"
+                        class="bg-[#527D80] text-white px-6 rounded-lg hover:bg-[#355C50] transition">
+
+                        <i class="ri-search-line text-xl"></i>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <!-- PRODUCT GRID -->
+            <% if (productList.length > 0) { %>
+
+                <div class="grid grid-cols-[repeat(auto-fill,240px)] gap-x-6 gap-y-5 justify-start">
+
+                    <% productList.forEach(function(product) { %>
+
+                        <!-- PRODUCT CARD -->
+                        <div class="group w-full bg-white rounded-xl overflow-hidden border border-gray-100 hover:shadow-lg transition duration-300">
+
+
+                            <!-- PRODUCT IMAGE -->
+                            <div
+                                class="relative w-full h-[200px] flex items-center justify-center overflow-hidden"
+                                style="background-color: <%= product.bgcolor || '#f3f4f6' %>;">
+
+                                <% if (product.image) { %>
+
+                                    <img
+                                        class="w-3/4 h-3/4 object-contain group-hover:scale-105 transition duration-500"
+                                        src="data:image/jpeg;base64,<%= product.image.toString('base64') %>"
+                                        alt="<%= product.name %>"
+                                    >
+
+                                <% } else { %>
+
+                                    <span class="text-gray-400 text-sm">
+                                        No Image Available
+                                    </span>
+
+                                <% } %>
+
+
+                                <!-- WISHLIST BUTTON -->
+                                <form
+                                    action="/users/wishlist/<%= product._id %>"
+                                    method="POST"
+                                    class="absolute top-3 right-3">
+
+                                    <button
+                                        type="submit"
+                                        class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition">
+
+                                        <% if (wishlist.includes(product._id.toString())) { %>
+
+                                            <i class="ri-heart-fill text-red-500 text-xl"></i>
+
+                                        <% } else { %>
+
+                                            <i class="ri-heart-line text-gray-700 text-xl"></i>
+
+                                        <% } %>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+
+                            <!-- PRODUCT DETAILS -->
+                            <div
+                                class="p-5 flex justify-between items-center gap-3"
+                                style="background-color: <%= product.panelcolor || '#ffffff' %>; color: <%= product.textcolor || '#000000' %>;">
+
+                                <div class="min-w-0">
+
+                                    <!-- PRODUCT NAME -->
+                                    <h3 class="text-base font-semibold truncate">
+                                        <%= product.name %>
+                                    </h3>
+
+
+                                    <!-- PRODUCT RATING -->
+                                    <div class="flex items-center gap-1 mt-2">
+
+                                        <% for(let i = 1; i <= 5; i++) { %>
+
+                                            <% if(i <= Math.round(product.rating || 0)) { %>
+
+                                                <i class="ri-star-fill text-yellow-400"></i>
+
+                                            <% } else { %>
+
+                                                <i class="ri-star-line text-yellow-400"></i>
+
+                                            <% } %>
+
+                                        <% } %>
+
+                                        <span class="text-xs text-gray-500 ml-1">
+                                            (<%= product.numReviews || 0 %>)
+                                        </span>
+
+                                    </div>
+
+
+                                    <!-- PRODUCT PRICE -->
+                                    <h4 class="text-base mt-3 font-medium">
+                                        ₹ <%= product.price %>
+                                    </h4>
+
+                                </div>
+
+
+                                <!-- ADD TO CART -->
+                                <a
+                                    href="/addtocart/<%= product._id %>"
+                                    class="w-14 h-14 shrink-0 flex items-center justify-center rounded-full bg-white text-black hover:bg-[#527D80] hover:text-white transition duration-300">
+
+                                    <i class="ri-add-line text-2xl"></i>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    <% }); %>
+
+                </div>
+
+
+            <% } else { %>
+
+
+                <!-- EMPTY PRODUCTS MESSAGE -->
+                <div class="text-center py-20">
+
+                    <h2 class="text-xl font-semibold text-gray-800">
+                        No Products Found
+                    </h2>
+
+                    <p class="text-sm text-gray-500 mt-2">
+                        Try changing your search or filters.
+                    </p>
+
+                    <a
+                        href="/shop"
+                        class="inline-block mt-5 bg-[#527D80] text-white px-6 py-3 rounded-md text-sm hover:bg-[#355C50] transition">
+
+                        View All Products
+
+                    </a>
+
+                </div>
+
+
+            <% } %>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<%- include('./partials/footer') %>

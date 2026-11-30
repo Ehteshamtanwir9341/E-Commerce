@@ -1,0 +1,139 @@
+<%- include('./partials/header') %>
+
+<div class="min-h-screen bg-gray-50 px-5 md:px-10 py-10">
+
+    <div class="max-w-[1400px] mx-auto">
+
+        <!-- HEADING -->
+        <div class="mb-10">
+            <h1 class="text-3xl font-semibold text-gray-900">
+                My Wishlist ❤️
+            </h1>
+
+            <p class="text-gray-500 mt-2">
+                Your favourite products in one place.
+            </p>
+        </div>
+
+
+        <!-- WISHLIST PRODUCTS -->
+        <% if (products && products.length > 0) { %>
+
+            <div class="grid grid-cols-[repeat(auto-fill,240px)] gap-x-6 gap-y-6">
+
+                <% products.forEach(function(product) { %>
+
+                    <% if (product) { %>
+
+                    <div class="group bg-white rounded-xl overflow-hidden border border-gray-100 hover:shadow-lg transition">
+
+                        <!-- PRODUCT IMAGE -->
+                        <div
+                            class="relative w-full h-[200px] flex items-center justify-center overflow-hidden"
+                            style="background-color: <%= product.bgcolor || '#f3f4f6' %>;">
+
+                            <% if (product.image) { %>
+
+                                <img
+                                    class="w-3/4 h-3/4 object-contain group-hover:scale-105 transition duration-500"
+                                    src="data:image/jpeg;base64,<%= product.image.toString('base64') %>"
+                                    alt="<%= product.name %>"
+                                >
+
+                            <% } else { %>
+
+                                <span class="text-gray-400 text-sm">
+                                    No Image Available
+                                </span>
+
+                            <% } %>
+
+                            <!-- REMOVE FROM WISHLIST -->
+                            <form
+                                action="/users/wishlist/<%= product._id %>"
+                                method="POST"
+                                class="absolute top-3 right-3">
+
+                                <button
+                                    type="submit"
+                                    class="w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition">
+
+                                    <i class="ri-heart-fill text-red-500 text-xl"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- PRODUCT DETAILS -->
+                        <div
+                            class="p-5 flex justify-between items-center gap-3"
+                            style="background-color: <%= product.panelcolor || '#ffffff' %>; color: <%= product.textcolor || '#000000' %>;">
+
+                            <div class="min-w-0">
+
+                                <h3 class="text-base font-semibold truncate">
+                                    <%= product.name %>
+                                </h3>
+
+                                <h4 class="text-base mt-3 font-medium">
+                                    ₹ <%= product.price %>
+                                </h4>
+
+                            </div>
+
+
+                            <!-- ADD TO CART -->
+                            <a
+                                href="/addtocart/<%= product._id %>"
+                                class="w-12 h-12 shrink-0 flex items-center justify-center rounded-full bg-white text-black hover:bg-black hover:text-white transition">
+
+                                <i class="ri-add-line text-2xl"></i>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <% } %>
+
+                <% }); %>
+
+            </div>
+
+
+        <% } else { %>
+
+            <!-- EMPTY WISHLIST -->
+            <div class="text-center py-24">
+
+                <i class="ri-heart-line text-7xl text-gray-300"></i>
+
+                <h2 class="text-2xl font-semibold text-gray-800 mt-5">
+                    Your Wishlist is Empty
+                </h2>
+
+                <p class="text-gray-500 mt-2">
+                    You haven't added any products to your wishlist yet.
+                </p>
+
+                <a
+                    href="/shop"
+                    class="inline-block mt-6 bg-teal-700 text-white px-7 py-3 rounded-lg hover:bg-teal-800 transition">
+
+                    Explore Products
+
+                </a>
+
+            </div>
+
+        <% } %>
+
+    </div>
+
+</div>
+
+<%- include('./partials/footer') %>

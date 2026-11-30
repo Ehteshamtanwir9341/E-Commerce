@@ -1,0 +1,61 @@
+
+<%- include('./partials/header') %>
+
+<div class="w-full h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-md px-10">
+
+        <h2 class="text-3xl font-semibold mb-2">
+            Create Admin Account
+        </h2>
+
+        <p class="text-gray-500 mb-6">
+            Register as the store owner
+        </p>
+
+        <form action="/owners/create" method="post">
+
+            <input
+                class="bg-zinc-100 block w-full px-3 py-3 border rounded-md mb-3"
+                type="text"
+                name="fullname"
+                placeholder="Full Name"
+                required
+            >
+
+            <input
+                class="bg-zinc-100 block w-full px-3 py-3 border rounded-md mb-3"
+                type="email"
+                name="email"
+                placeholder="Email"
+                required
+            >
+
+            <input
+                class="bg-zinc-100 block w-full px-3 py-3 border rounded-md mb-3"
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <button
+                class="px-5 py-3 mt-2 rounded-full bg-[#48606E] text-white"
+                type="submit">
+                Create Admin Account
+            </button>
+
+        </form>
+
+        <p class="mt-5 text-gray-500">
+            Already registered?
+            <a href="/owners/login" class="text-[#48606E] font-semibold">
+                Login
+            </a>
+        </p>
+
+    </div>
+
+</div>
+
+<%- include('./partials/footer') %>

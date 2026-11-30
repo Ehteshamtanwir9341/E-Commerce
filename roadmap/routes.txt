@@ -1,0 +1,6 @@
+1. / -> signup or login
+2. /shop -> shop
+3. /users/cart -> cart
+4. /admin -> admin panel
+5. /owner/products -> show all products
+6. /owner/admin -> show admin panel to create products 

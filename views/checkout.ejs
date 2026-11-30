@@ -1,0 +1,85 @@
+
+<%- include('./partials/header') %>
+
+<div class="min-h-screen bg-gray-50 px-5 py-12">
+
+    <div class="max-w-3xl mx-auto">
+
+        <h1 class="text-3xl font-bold mb-8">
+            Checkout
+        </h1>
+
+        <form action="/placeorder" method="POST"
+            class="bg-white p-8 rounded-xl shadow-sm">
+
+            <h2 class="text-xl font-semibold mb-6">
+                Delivery Address
+            </h2>
+
+            <div class="flex flex-col gap-4">
+
+                <input type="text" name="fullname"
+                    placeholder="Full Name"
+                    required class="border p-3 rounded-md">
+
+                <input type="text" name="phone"
+                    placeholder="Phone Number"
+                    required class="border p-3 rounded-md">
+
+                <textarea name="address"
+                    placeholder="House No, Street, Area"
+                    required class="border p-3 rounded-md"></textarea>
+
+                <input type="text" name="city"
+                    placeholder="City"
+                    required class="border p-3 rounded-md">
+
+                <input type="text" name="state"
+                    placeholder="State"
+                    required class="border p-3 rounded-md">
+
+                <input type="text" name="pincode"
+                    placeholder="PIN Code"
+                    required class="border p-3 rounded-md">
+
+            </div>
+
+            <h2 class="text-xl font-semibold mt-8 mb-5">
+                Payment Method
+            </h2>
+
+            <label class="flex gap-3 mb-4">
+                <input type="radio" name="paymentMethod"
+                    value="COD" required>
+                Cash on Delivery
+            </label>
+
+            <label class="flex gap-3 mb-6">
+                <input type="radio" name="paymentMethod"
+                    value="ONLINE">
+                Online Payment (UPI / Card)
+            </label>
+
+            <div class="border-t pt-5">
+
+                <div class="flex justify-between font-semibold">
+                    <span>Total Amount</span>
+                    <span>₹ <%= bill %></span>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-black text-white py-3 rounded-md mt-6 hover:bg-gray-800">
+
+                    Continue to Payment
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<%- include('./partials/footer') %>
