@@ -1,7 +1,8 @@
+
 const mongoose = require('mongoose');
 
 mongoose
-.connect(`${process.env.MONGODB_URI}/E-Commerce`)
+.connect(process.env.MONGODB_URI)
 .then(function() {
     console.log("MongoDB Atlas connected");
 })
