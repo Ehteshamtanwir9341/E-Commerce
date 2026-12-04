@@ -1,3 +1,6 @@
+const dns = require("node:dns/promises");
+
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 require("dotenv").config();
 const express = require("express");
 const app = express();
@@ -9,7 +12,7 @@ const usersRouter = require("./routes/usersRouter");
 const indexRouter = require("./routes/index.js");
 const flash = require("connect-flash");
 
-
+app.set("trust proxy", 1);
 const expressSession = require("express-session");
 
 
@@ -24,6 +27,11 @@ app.use(
         resave: false,
         saveUninitialized: false,
         secret: process.env.EXPRESS_SESSION_SECRET,
+        cookie: {
+            secure: process.env.NODE_ENV === "production",
+            httpOnly: true,
+            sameSite: "lax"
+        }
     })
 );
 app.use(flash());
@@ -35,4 +43,8 @@ app.use("/owners", ownersRouter);
 app.use("/users", usersRouter);
 app.use("/products", productsRouter);
 
-app.listen(3000);
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

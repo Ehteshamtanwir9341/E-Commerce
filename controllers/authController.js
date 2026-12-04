@@ -50,27 +50,25 @@ module.exports.registerUser = async function (req, res) {
 };
 
 
-// loginUser – Login existing user.
-// This function runs when the user tries to log in.
+
 module.exports.loginUser = async function (req, res) {
-    // Gets login details from the form.
+
     let { email, password } = req.body;
     
-    // Checks whether the email exists in MongoDB.
+    
     let user = await userModel.findOne({ email: email });
     if(!user) {
         return res.send("Email or Password incorrect");
     } 
     
-    // password → Password entered by the user.
-    // user.password → Hashed password stored in MongoDB.
+
     bcrypt.compare(password, user.password, function(err, result){
         if(result) {
-            // generate JWT token.
+        
             let token = generateToken(user);
-            // store token in browser cookie.
+        
             res.cookie("token", token);
-            // redirect user to /shop.
+        
             res.redirect("/shop");
         }
         else {
@@ -80,8 +78,8 @@ module.exports.loginUser = async function (req, res) {
 };
 
 module.exports.logout = function (req, res) {
-    // clears the token cookie's value.
+
     res.cookie("token", "");
-    // Sends the user back to the home page.
+
     res.redirect("/");
 }
