@@ -2,6 +2,7 @@
 
 const express = require("express");
 const router = express.Router();
+console.log("NODE_ENV:", process.env.NODE_ENV);
 
 const ownerModel = require("../models/owner-model");
 const bcrypt = require("bcrypt");
@@ -135,5 +136,11 @@ router.get("/register", async function (req, res) {
 
 });
 
-
+console.log("Owners POST routes:", router.stack
+    .filter(r => r.route)
+    .map(r => ({
+        path: r.route.path,
+        method: Object.keys(r.route.methods)
+    }))
+);
 module.exports = router;
